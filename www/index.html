@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Keyboard Frame Repro</title>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: -apple-system, sans-serif; overflow: hidden; }
+    main { padding: 16px; }
+    input { font-size: 18px; padding: 8px; width: 100%; box-sizing: border-box; }
+    table { margin-top: 16px; border-collapse: collapse; font-size: 16px; }
+    td { padding: 4px 12px 4px 0; }
+    td:last-child { font-family: Menlo, monospace; font-weight: bold; }
+    #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 0; background: red; }
+  </style>
+</head>
+<body>
+  <main>
+    <input id="field" placeholder="Tap here to open the keyboard">
+    <table>
+      <tr><td>keyboardWillShow keyboardHeight</td><td id="will">-</td></tr>
+      <tr><td>keyboardDidShow keyboardHeight</td><td id="did">-</td></tr>
+      <tr><td>window.innerHeight</td><td id="inner">-</td></tr>
+      <tr><td>visualViewport.height</td><td id="visual">-</td></tr>
+    </table>
+    <p>
+      The red bar is anchored to the bottom of the page with its height set to the reported keyboardHeight.<br>
+      If keyboardHeight is correct the bar is completely hidden behind the keyboard.<br>
+      Any red visible above the keyboard is the amount the reported height is too large.
+    </p>
+  </main>
+  <div id="bar"></div>
+  <script>
+    // No bundler, so @capacitor/core (registerPlugin) is not loaded; use the native bridge's addListener directly
+    const Keyboard = {
+      addListener: (eventName, callback) => window.Capacitor.addListener('Keyboard', eventName, callback),
+    };
+    const bar = document.getElementById('bar');
+    const show = (id, value) => {
+      document.getElementById(id).textContent = String(value);
+    };
+    const measure = () => {
+      show('inner', window.innerHeight);
+      show('visual', window.visualViewport ? Math.round(window.visualViewport.height) : 'n/a');
+    };
+    Keyboard.addListener('keyboardWillShow', (info) => {
+      show('will', info.keyboardHeight);
+      bar.style.height = `${info.keyboardHeight}px`;
+      measure();
+    });
+    Keyboard.addListener('keyboardDidShow', (info) => {
+      show('did', info.keyboardHeight);
+      measure();
+    });
+    Keyboard.addListener('keyboardDidHide', () => {
+      bar.style.height = '0';
+      measure();
+    });
+    measure();
+  </script>
+</body>
+</html>

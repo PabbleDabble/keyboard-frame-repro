@@ -1,0 +1,10 @@
+{
+  "appId": "com.example.keyboardframerepro",
+  "appName": "Keyboard Frame Repro",
+  "webDir": "www",
+  "plugins": {
+    "Keyboard": {
+      "resize": "none"
+    }
+  }
+}
